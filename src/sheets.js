@@ -15,7 +15,9 @@ export function openPicker(cb, back) {
   <div id="plist">${PARTS.concat(['기타']).map(pt => { const g = list.filter(e => (PARTS.includes(e.part) ? e.part : '기타') === pt); return g.length ? `<div class="pgh" data-g="${pt}">${pt}</div>` + g.map(e => `<button class="pick" data-act="pick" data-ex="${esc(e.id)}" data-part="${esc(pt)}" data-name="${esc(e.name)}"><span>${esc(e.name)}</span>${freq[e.id] ? `<em>${freq[e.id]}회</em>` : ''}<small>${EQ[e.eq] || ''}</small></button>`).join('') : ''; }).join('')}</div>
   <h2>직접 추가</h2><div class="field"><input id="cName" placeholder="운동 이름"></div>
   <div class="row"><select id="cPart" class="search" style="flex:1">${PARTS.map(p => `<option>${p}</option>`).join('')}</select><select id="cEq" class="search" style="flex:1">${Object.entries(EQ).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select><button class="btn pri" data-act="addCustom">추가</button></div>
-  <div class="row" style="margin-top:14px"><button class="btn" data-act="pickClose">${P.back ? '돌아가기' : '닫기'}</button></div>`);
+  <div class="row" style="margin-top:14px"><button class="btn" data-act="pickClose">${P.back ? '돌아가기' : '닫기'}</button></div>`,
+  // 루틴 편집에서 연 경우 쓸어내리면 루틴 편집으로 돌아간다
+  {onClose: P.back || undefined});
 }
 
 export function filterPick() {
@@ -33,5 +35,5 @@ export function routineEditor() {
   ${r.items.map((it, k) => `<div class="rrow" data-k="${k}"><span>${esc(exById(it.ex).name)}</span><input data-rf="sets" inputmode="numeric" value="${esc(it.sets)}"><input data-rf="r" inputmode="numeric" value="${esc(it.r)}"><input data-rf="w" inputmode="decimal" placeholder="이전" value="${esc(fmtW(it.w))}"><button class="icon" style="width:36px" data-act="rDel" aria-label="빼기">×</button></div>`).join('') || '<p class="empty">운동을 추가하세요.</p>'}
   <p class="hint" style="margin-top:10px">kg를 비워두면 시작할 때 지난 기록의 무게를 채워 넣어요.</p>
   <button class="btn ghost" data-act="rAdd">+ 운동 추가</button>
-  <div class="row" style="margin-top:14px"><button class="btn pri" data-act="rSave">저장</button><button class="btn" data-act="close">취소</button>${exists ? '<button class="btn danger" data-act="rRemove">삭제</button>' : ''}</div>`);
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-act="rSave">저장</button><button class="btn" data-act="close">취소</button>${exists ? '<button class="btn danger" data-act="rRemove">삭제</button>' : ''}</div>`, {swipe: false});
 }

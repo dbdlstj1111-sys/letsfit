@@ -6,7 +6,7 @@ import * as store from './storage.js';
 import { S, V, save, hydrate, mark, touchW, touchMeta, flush, active, cur, exById, lastSets, seedSets, wSets, wVol, title, avgRest, elapsed } from './state.js';
 import { R, startRest, stopRest, pauseRest, adjustRest, tick, restoreRest } from './timer.js';
 import { observeFigs } from './charts.js';
-import { openSheet, closeSheet, ask, takeConfirm, toast, runToastAction } from './ui.js';
+import { openSheet, closeSheet, dismissSheet, initSheetSwipe, ask, takeConfirm, toast, runToastAction } from './ui.js';
 import { initSwipe } from './swipe.js';
 import { P, openPicker, filterPick, routineEditor } from './sheets.js';
 import { shareBackup, copyBackup, importBackup } from './backup.js';
@@ -199,7 +199,7 @@ const A = {
     openSheet(`<h3>운동 완료</h3><p class="hint">${clock(elapsed(w))} · ${wSets(w)}세트 · ${fmtN(wVol(w))}kg</p><p class="sub" style="margin:0 0 8px">오늘 운동 강도</p>
     <div class="opts">${LV.map(([a], i) => `<button class="opt${w.intensity === i + 1 ? ' sel' : ''}" data-act="lv" data-v="${i + 1}"><b>${i + 1}</b><small>${a}</small></button>`).join('')}</div>
     <div class="field" style="margin-top:12px">메모<textarea id="wNote" rows="2" placeholder="컨디션, 자세 메모 등">${esc(w.note)}</textarea></div>
-    <div class="row"><button class="btn pri" data-act="finishOk">저장하고 끝내기</button><button class="btn" data-act="close">계속하기</button></div>`);
+    <div class="row"><button class="btn pri" data-act="finishOk">저장하고 끝내기</button><button class="btn" data-act="close">계속하기</button></div>`, {swipe: false});
   },
   lv: el => { const w = cur(); w.intensity = +el.dataset.v; touchW(w); document.querySelectorAll('[data-act=lv]').forEach(b => b.classList.toggle('sel', b === el)); },
   finishOk: () => {
@@ -246,7 +246,8 @@ const A = {
 };
 
 /* ---------- 이벤트 ---------- */
-$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') dismissSheet(); });
+initSheetSwipe();
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const f = A[el.dataset.act]; if (f) f(el, e); });
 document.addEventListener('input', e => {
   const t = e.target;

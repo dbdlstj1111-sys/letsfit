@@ -182,3 +182,6 @@ nav button.on{color:var(--acc)}
 /* 운동 준비 화면: 완료·강도 버튼은 시작 후에만 */
 .planning .chk,.planning .rpe{visibility:hidden}
 .pick em{margin-left:auto}
+/* 시트 쓸어내려 닫기: 손잡이 표시 */
+.panel{overscroll-behavior:contain;will-change:transform}
+.panel.swipeable::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:-8px auto 12px}

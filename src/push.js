@@ -12,10 +12,8 @@ const VISIBLE_CANCEL_MS = 4000; // 앱을 보고 있으면 끝나기 4초 전에
 let endpoint = null, scheduledAt = null, lastTry = 0, busy = false;
 
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-export const LEAD_OPTS = [0, 3, 5, 10, 15];
-export const DEFAULT_LEAD = 5;
-/** 휴식이 끝나기 몇 초 전에 잠금화면 알림을 보낼지 */
-export const pushLead = () => { const v = S.meta.settings.pushLead; return v == null ? DEFAULT_LEAD : +v; };
+/** 잠금화면 알림은 실제 종료 2초 전에 보낸다 (알림을 보고 앱으로 돌아오면 딱 끝나 있도록) */
+const PUSH_LEAD_SEC = 2;
 export const pushOn = () => !!(S.meta.settings.push && endpoint);
 export function pushState() {
   if (!pushSupported()) return 'unsupported';
@@ -69,8 +67,7 @@ export function syncPush() {
   const r = R.rest;
   const now = Date.now();
   const left = r ? r.endAt - now : 0;
-  // 앱으로 돌아오는 시간을 감안해 설정한 초만큼 미리 알린다
-  const pushAt = r ? r.endAt - pushLead() * 1000 : 0;
+  const pushAt = r ? r.endAt - PUSH_LEAD_SEC * 1000 : 0;
   const want = !!r && !r.fired && !r.pauseStart && left > 0 && (document.hidden || pushAt - now > VISIBLE_CANCEL_MS);
   const at = want ? pushAt : null;
   if (at === scheduledAt) return;

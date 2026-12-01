@@ -233,7 +233,6 @@ const A = {
     else { const err = await enablePush(); toast(err || '잠금화면 알림을 켰어요'); }
     render();
   },
-  setLead: el => { S.meta.settings.pushLead = +el.dataset.v; touchMeta(); render(); },
   testSound: () => { [0, 1000, 2000].forEach(t => setTimeout(tick321, t)); setTimeout(endBeep, 3000); },
   setRest: el => { S.meta.settings.rest = +el.dataset.s; touchMeta(); render(); },
   exportFile: async () => {

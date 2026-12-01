@@ -4,13 +4,15 @@ import { S, V, finished } from '../state.js';
 import { saveTag } from './common.js';
 import { lastBackupLabel } from '../backup.js';
 import { WAKE_OPTS, wakeMinutes, wakeState } from '../wake.js';
-import { pushState } from '../push.js';
+import { pushState, pushLead, LEAD_OPTS } from '../push.js';
 
 function pushCard() {
   const s = pushState();
   const stat = s === 'on' ? '<span class="good">켜짐</span>' : s === 'denied' ? '<span class="bad">알림이 차단됨 · 설정 앱 → 알림 → LETS FIT에서 허용</span>' : s === 'unsupported' ? '<span class="bad">홈 화면에 추가한 앱에서만 쓸 수 있어요</span>' : '<span>꺼짐</span>';
   return `<h2>잠금화면 알림</h2><div class="card"><p class="sub" style="margin:0 0 12px">앱을 닫거나 화면을 꺼 둬도 휴식이 끝나면 잠금화면에 알림이 와요. 소리는 아이폰 알림 설정을 따르고, 인터넷이 연결돼 있어야 해요. 앱을 보고 있을 때는 알림 대신 앱의 알림음이 울려요.</p>
   ${s === 'unsupported' || s === 'denied' ? '' : `<button class="btn${s === 'on' ? '' : ' pri'}" data-act="pushToggle">${s === 'on' ? '잠금화면 알림 끄기' : '잠금화면 알림 켜기'}</button>`}
+  ${s === 'on' ? `<p class="sub" style="margin:14px 0 8px">앱으로 돌아오는 시간을 감안해 몇 초 미리 알릴까요?</p>
+  <div class="opts">${LEAD_OPTS.map(v => `<button class="opt${pushLead() === v ? ' sel' : ''}" data-act="setLead" data-v="${v}"><b style="font-size:16px">${v ? v + '초 전' : '끝날 때'}</b></button>`).join('')}</div>` : ''}
   <div class="kv" style="margin-top:10px;border-top:1px solid var(--line)"><span>상태</span>${stat}</div></div>`;
 }
 

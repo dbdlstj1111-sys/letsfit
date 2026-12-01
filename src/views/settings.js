@@ -4,6 +4,15 @@ import { S, V, finished } from '../state.js';
 import { saveTag } from './common.js';
 import { lastBackupLabel } from '../backup.js';
 import { WAKE_OPTS, wakeMinutes, wakeState } from '../wake.js';
+import { pushState } from '../push.js';
+
+function pushCard() {
+  const s = pushState();
+  const stat = s === 'on' ? '<span class="good">켜짐</span>' : s === 'denied' ? '<span class="bad">알림이 차단됨 · 설정 앱 → 알림 → LETS FIT에서 허용</span>' : s === 'unsupported' ? '<span class="bad">홈 화면에 추가한 앱에서만 쓸 수 있어요</span>' : '<span>꺼짐</span>';
+  return `<h2>잠금화면 알림</h2><div class="card"><p class="sub" style="margin:0 0 12px">앱을 닫거나 화면을 꺼 둬도 휴식이 끝나면 잠금화면에 알림이 와요. 소리는 아이폰 알림 설정을 따르고, 인터넷이 연결돼 있어야 해요. 앱을 보고 있을 때는 알림 대신 앱의 알림음이 울려요.</p>
+  ${s === 'unsupported' || s === 'denied' ? '' : `<button class="btn${s === 'on' ? '' : ' pri'}" data-act="pushToggle">${s === 'on' ? '잠금화면 알림 끄기' : '잠금화면 알림 켜기'}</button>`}
+  <div class="kv" style="margin-top:10px;border-top:1px solid var(--line)"><span>상태</span>${stat}</div></div>`;
+}
 
 export function wakeStatus() {
   const s = wakeState();
@@ -27,6 +36,7 @@ export function vSet() {
   <div class="themes">${THEMES.map(([k, l, c]) => `<button class="th${(th.acc || 'red') === k ? ' sel' : ''}" data-act="setAcc" data-k="${k}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div>
   <h2>기본 휴식 시간</h2><div class="card"><div class="step"><button class="btn" data-act="setRestStep" data-d="-10">−10초</button><b>${fmtSec(r)}</b><button class="btn" data-act="setRestStep" data-d="10">+10초</button></div><div class="opts">${REST_OPTS.map(s => `<button class="opt${s === r ? ' sel' : ''}" data-act="setRest" data-s="${s}"><b>${fmtSec(s)}</b></button>`).join('')}</div></div>
   <h2>휴식 알림음</h2><div class="card"><p class="sub" style="margin:0 0 12px">끝나기 3초 전부터 짧게 삐-삐-삐, 끝나면 크게 두 번 울려요. 듣고 있는 음악은 멈추거나 줄이지 않고, 이어폰을 쓰면 이어폰으로 나와요.</p><button class="btn" data-act="testSound">알림음 들어보기</button></div>
+  ${pushCard()}
   <h2>화면 켜짐 유지</h2><div class="card"><p class="sub" style="margin:0 0 12px">운동을 시작한 뒤 완료할 때까지, 마지막으로 화면을 만진 뒤 아래 시간 동안 화면이 꺼지지 않아요. 휴식 타이머가 도는 동안에는 항상 켜져 있어요.</p>
   <div class="opts">${WAKE_OPTS.map(([v, l]) => `<button class="opt${wakeMinutes() === v ? ' sel' : ''}" data-act="setWake" data-v="${v}"><b style="font-size:16px">${l}</b></button>`).join('')}</div>
   <div class="kv" style="margin-top:10px;border-top:1px solid var(--line)"><span>상태</span><span id="wakeStat">${wakeStatus()}</span></div></div>

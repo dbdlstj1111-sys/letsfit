@@ -18,6 +18,7 @@ import { vAn } from './views/analysis.js';
 import { vSet, storageRows, wakeStatus } from './views/settings.js';
 import { initWake, syncWake } from './wake.js';
 import { tick321, endBeep } from './sound.js';
+import { initPush, enablePush, disablePush, syncPush, pushOn } from './push.js';
 
 /* ---------- 화면 ---------- */
 function applyTheme() {
@@ -227,6 +228,11 @@ const A = {
   setMode: el => { S.meta.settings.theme = Object.assign({}, S.meta.settings.theme, {mode: el.dataset.k}); touchMeta(); render(); },
   setAcc: el => { S.meta.settings.theme = Object.assign({}, S.meta.settings.theme, {acc: el.dataset.k}); touchMeta(); render(); },
   setWake: el => { S.meta.settings.wake = +el.dataset.v; touchMeta(); render(); },
+  pushToggle: async () => {
+    if (pushOn()) { await disablePush(); toast('잠금화면 알림을 껐어요'); }
+    else { const err = await enablePush(); toast(err || '잠금화면 알림을 켰어요'); }
+    render();
+  },
   testSound: () => { [0, 1000, 2000].forEach(t => setTimeout(tick321, t)); setTimeout(endBeep, 3000); },
   setRest: el => { S.meta.settings.rest = +el.dataset.s; touchMeta(); render(); },
   exportFile: async () => {
@@ -272,8 +278,8 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('focusin', e => { if (e.target.classList.contains('num')) setTimeout(() => e.target.select && e.target.select(), 0); });
 // 앱을 내리거나 닫을 때 남은 저장을 즉시 마무리
-document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else { tick(); if (V.view === 'rec') render(); } });
-window.addEventListener('pagehide', () => flush());
+document.addEventListener('visibilitychange', () => { syncPush(); if (document.hidden) flush(); else { tick(); if (V.view === 'rec') render(); } });
+window.addEventListener('pagehide', () => { syncPush(); flush(); });
 // 첫 탭에서도 영구 저장을 한 번 더 요청 (사용자 동작 직후 승인율이 높음)
 document.addEventListener('pointerdown', () => { store.requestPersist(); }, {once: true, passive: true});
 
@@ -319,10 +325,11 @@ async function boot() {
   }
 
   V.lastBackup = (await store.kvGet('lastBackupAt')) || null;
+  await initPush();
   restoreRest();
   initWake(paintWake);
   render();
-  setInterval(tick, 250);
+  setInterval(() => { tick(); syncPush(); }, 250);
   store.requestPersist().then(p => { V.storage = Object.assign({}, V.storage, {persisted: p}); });
 }
 boot();

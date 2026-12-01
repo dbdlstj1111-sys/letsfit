@@ -32,6 +32,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
+        importScripts: ['push-sw.js'], // 잠금화면 휴식 알림 (public/push-sw.js)
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {

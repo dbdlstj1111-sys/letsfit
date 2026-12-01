@@ -1,0 +1,15 @@
+name = "letsfit-push"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+VAPID_PUBLIC = "BNsDIvP98EeyJSuBVtsUiFWvDXTadDV_lPazH3WBeiYzHWUbxs9JFCUXDeyAGjHo_ya-rQuCDlnocb5jdxP5dIE"
+
+[[durable_objects.bindings]]
+name = "REST_ALARM"
+class_name = "RestAlarm"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RestAlarm"]

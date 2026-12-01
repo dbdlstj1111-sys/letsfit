@@ -6,7 +6,7 @@ IndexedDB 이름 `letsfit`, 버전 1.
 | --- | --- | --- |
 | `workouts` | `id` (keyPath) | 운동 기록 1건 |
 | `meta` | `'meta'` | 루틴·직접 추가 운동·설정 |
-| `kv` | 문자열 | 앱 내부 값 (`lastBackupAt`) — 백업에 포함하지 않음 |
+| `kv` | 문자열 | 앱 내부 값 (`lastBackupAt`, `pushEndpoint`) — 백업에 포함하지 않음 |
 
 ## workout
 `id`(w-…), `date`(YYYY-MM-DD), `start`(준비 중이면 null), `end`(ms, 진행 중이면 null), `planned`(true면 시작 전 준비 화면), `pausedAt`, `pausedMs`, `intensity`(1~5), `note`, `items[]`, `updatedAt`.
@@ -16,7 +16,7 @@ IndexedDB 이름 `letsfit`, 버전 1.
 - set: `t`(N 일반 / W 웜업 / D 드롭), `w`(kg), `r`(회), `rpe`, `done`, `restS`(실제 휴식 초), `auto`({w, r}: 앞 세트를 따라 자동으로 채워진 칸, 선택)
 
 ## meta
-`routines[]` (`{id, name, items: [{ex, sets, r, w}]}`), `custom[]` (`{id, name, part, eq}`), `settings.rest`, `settings.theme{acc, mode}`, `settings.wake`(화면 켜짐 유지 분: 0 끄기, -1 운동 끝까지, 없으면 10), `updatedAt`.
+`routines[]` (`{id, name, items: [{ex, sets, r, w}]}`), `custom[]` (`{id, name, part, eq}`), `settings.rest`, `settings.theme{acc, mode}`, `settings.wake`(화면 켜짐 유지 분: 0 끄기, -1 운동 끝까지, 없으면 10), `settings.push`(잠금화면 알림 켜짐), `updatedAt`.
 
 ## 백업 파일
 ```json

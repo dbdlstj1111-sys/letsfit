@@ -35,33 +35,60 @@ export default {
 
     // 구독(endpoint)마다 Durable Object 하나: 알람 하나만 유지
     const stub = env.REST_ALARM.get(env.REST_ALARM.idFromName(endpoint));
-    if (url.pathname === '/cancel') { await stub.cancel(); return new Response('ok', {headers: cors}); }
+    // seq: 요청 순번. 늦게 도착한 옛 요청이 새 예약을 덮어쓰지 않게 한다 (없으면 순서 확인 생략)
+    const seq = Number.isFinite(Number(body.seq)) ? Number(body.seq) : null;
+    if (url.pathname === '/cancel') { await stub.cancel(seq); return new Response('ok', {headers: cors}); }
 
     // in = 지금부터 몇 ms 뒤 (기기 시계가 틀려도 정확하도록 절대 시각 대신 남은 시간을 받는다)
     const delay = Number(body.in);
     if (!Number.isFinite(delay) || delay < 0 || delay > MAX_AHEAD) return new Response('bad time', {status: 400, headers: cors});
-    await stub.schedule(endpoint, Date.now() + delay);
+    await stub.schedule(endpoint, Date.now() + delay, seq);
     return new Response('ok', {headers: cors});
   },
 };
 
 
 export class RestAlarm extends DurableObject {
-  async schedule(endpoint, at) {
-    await this.ctx.storage.put('endpoint', endpoint);
+  // 이미 더 새 요청을 받았으면 true (옛 요청 무시)
+  async stale(seq) {
+    if (seq == null) return false;
+    const last = (await this.ctx.storage.get('seq')) || 0;
+    if (seq <= last) return true;
+    await this.ctx.storage.put('seq', seq);
+    return false;
+  }
+  async schedule(endpoint, at, seq) {
+    if (await this.stale(seq)) { console.log('ignored old schedule'); return; }
+    await this.ctx.storage.put({endpoint, due: at, tries: 0});
     await this.ctx.storage.setAlarm(at);
   }
-  async cancel() {
+  async cancel(seq) {
+    if (await this.stale(seq)) { console.log('ignored old cancel'); return; }
+    await this.ctx.storage.delete('due');
     await this.ctx.storage.deleteAlarm();
   }
   async alarm() {
-    const endpoint = await this.ctx.storage.get('endpoint');
-    if (!endpoint) return;
-    const res = await sendPush(endpoint, this.env);
-    // 확인용 로그 (wrangler tail): 201이면 푸시 서비스가 받아들인 것
-    console.log('push', new URL(endpoint).hostname, res.status, res.status >= 400 ? await res.text() : '');
+    const [endpoint, due, tries] = await Promise.all(['endpoint', 'due', 'tries'].map(k => this.ctx.storage.get(k)));
+    if (!endpoint || !due) return;
+    let status = 0, detail = '';
+    try {
+      const res = await sendPush(endpoint, this.env);
+      status = res.status;
+      if (status >= 400) detail = await res.text();
+    } catch (e) { detail = String(e); }
+    // 확인용 로그: 201이면 Apple이 받아들인 것. 늦은 정도(ms)도 남긴다
+    console.log('push', status, 'late', Date.now() - due, 'try', (tries || 0) + 1, detail);
+    if (status >= 200 && status < 300) { await this.ctx.storage.delete('due'); return; }
     // 404/410: 구독이 사라짐 → 기록 삭제
-    if (res.status === 404 || res.status === 410) await this.ctx.storage.deleteAll();
+    if (status === 404 || status === 410) { await this.ctx.storage.delete(['endpoint', 'due']); return; }
+    // 일시적 오류(네트워크·429·5xx)는 1.5초 뒤 최대 2번 더 시도 (너무 늦으면 포기)
+    const t = (tries || 0) + 1;
+    if (t < 3 && Date.now() - due < 15000 && (status === 0 || status === 429 || status >= 500)) {
+      await this.ctx.storage.put('tries', t);
+      await this.ctx.storage.setAlarm(Date.now() + 1500);
+    } else {
+      await this.ctx.storage.delete('due');
+    }
   }
 }
 

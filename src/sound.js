@@ -35,10 +35,8 @@ export function tick321() {
   tone(a, a.currentTime + 0.01, 880, 0.12, 0.45);
 }
 
-/** 휴식 끝: 더 높고 길고 큰 비프 두 번 */
+/** 휴식 끝: 카운트다운보다 높고 길고 큰 비프 한 번 */
 export function endBeep() {
   const a = ctx(); if (!a) return;
-  const t = a.currentTime + 0.01;
-  tone(a, t, 1320, 0.35, 0.9, 'triangle');
-  tone(a, t + 0.45, 1320, 0.55, 0.9, 'triangle');
+  tone(a, a.currentTime + 0.01, 1320, 0.6, 0.9, 'triangle');
 }

@@ -18,7 +18,7 @@ import { vAn } from './views/analysis.js';
 import { vSet, storageRows, wakeStatus } from './views/settings.js';
 import { initWake, syncWake } from './wake.js';
 import { tick321, endBeep } from './sound.js';
-import { initPush, enablePush, disablePush, syncPush, pushOn } from './push.js';
+import { initPush, enablePush, disablePush, syncPush, pushOnHide, refreshSubscription, pushOn } from './push.js';
 
 /* ---------- 화면 ---------- */
 function applyTheme() {
@@ -254,7 +254,7 @@ const A = {
 /* ---------- 이벤트 ---------- */
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') dismissSheet(); });
 initSheetSwipe();
-document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const f = A[el.dataset.act]; if (f) f(el, e); });
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const f = A[el.dataset.act]; if (f) { f(el, e); syncPush(); } });
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.f) {
@@ -278,8 +278,9 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('focusin', e => { if (e.target.classList.contains('num')) setTimeout(() => e.target.select && e.target.select(), 0); });
 // 앱을 내리거나 닫을 때 남은 저장을 즉시 마무리
-document.addEventListener('visibilitychange', () => { syncPush(); if (document.hidden) flush(); else { tick(); if (V.view === 'rec') render(); } });
-window.addEventListener('pagehide', () => { syncPush(); flush(); });
+// 앱을 내릴 때: 잠금화면 알림 예약을 확실히 보내고 저장을 마무리. 돌아올 때: 구독 확인 후 예약 다시 맞추기
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pushOnHide(); flush(); } else { tick(); refreshSubscription().then(syncPush); if (V.view === 'rec') render(); } });
+window.addEventListener('pagehide', () => { pushOnHide(); flush(); });
 // 첫 탭에서도 영구 저장을 한 번 더 요청 (사용자 동작 직후 승인율이 높음)
 document.addEventListener('pointerdown', () => { store.requestPersist(); }, {once: true, passive: true});
 

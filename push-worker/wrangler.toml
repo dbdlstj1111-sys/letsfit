@@ -13,3 +13,7 @@ class_name = "RestAlarm"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["RestAlarm"]
+
+# 지난 알림 기록을 Cloudflare 대시보드(Workers → letsfit-push → Logs)에서 볼 수 있게
+[observability]
+enabled = true
